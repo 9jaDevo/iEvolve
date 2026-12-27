@@ -126,6 +126,19 @@ impl PartialEq for Item {
 }
 
 impl Item {
+    /// Classifies the item by its JSON `type` field without changing the original bytes.
+    ///
+    /// If `type` is missing, `null`, or an unknown string such as `"future"`,
+    /// this method returns [`Ok(ItemKind::Other)`](ItemKind::Other).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ModelError::InvalidItem`] if the item cannot be decoded, if
+    /// `type` is neither a string nor `null`, or if a required field of a
+    /// `function_call` or `function_call_output` is missing or has the wrong type.
+    ///
+    /// For example, `{"type":"function_call"}` lacks `call_id`, `name`, and
+    /// `arguments`, so this method returns `Err(ModelError::InvalidItem)`.
     pub fn kind(&self) -> Result<ItemKind, ModelError> {
         // Read only the discriminator before decoding fields specific to a known item.
         #[derive(Deserialize)]
